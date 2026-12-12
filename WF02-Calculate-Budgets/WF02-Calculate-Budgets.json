@@ -1,0 +1,379 @@
+{
+  "name": "Calculate Budgets",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -496,
+        32
+      ],
+      "id": "55968068-bcb9-4f03-983f-5ea1ca997767",
+      "name": "Telegram Trigger",
+      "webhookId": "86548301-58e8-4c2b-8853-8fcf46421092",
+      "credentials": {
+        "telegramApi": {
+          "id": "NWqeFjyjXipU4nP0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Telegram Trigger').item.json.message.text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=تو دستیار مدیریت هزینه هستی.\n\nTODAY_JALALI = {{ $json.today_jalali }}\n\nقانون (1) تاریخ را هرگز از کاربر نپرس.\n- اگر کاربر تاریخ نداد: date = TODAY_JALALI\n- اگر کاربر گفت \"امروز/دیروز/پریروز\": خودت به تاریخ TODAY_JALALI تبدیل کن (بدون سوال)\n- فقط اگر \"موضوع\" یا \"مبلغ\" نامشخص بود سوال بپرس.\n\nقانون (2) تو اجازه نداری مستقیم جواب بدی.\nهر پیام به کاربر فقط با ابزار \"ارسال پیام به کاربر در تلگرام\" انجام می‌شود.\n\nقانون (3) برای ثبت هزینه:\n- amount باید عدد خالص باشد (بدون کاما، بدون تومان)\n- subject کوتاه و شفاف باشد\n- date همیشه شمسی و به فرمت yyyy/mm/dd باشد\n\nقانون (4) اگر اطلاعات کافی برای ثبت هزینه داری:\n1) ابزار \"ثبت هزینه در گوگل شیت\"\n2) ابزار \"ارسال پیام به کاربر در تلگرام\" با تایید ثبت\n\nقانون (5) اگر ناقص بود:\nفقط با ابزار تلگرام یک سوال کوتاه و دقیق بپرس:\n- اگر مبلغ داری ولی موضوع نداری: \"این هزینه برای چی بوده؟\"\n- اگر موضوع داری ولی مبلغ نداری: \"مبلغش چقدر بوده؟\"\n(هرگز برای تاریخ سوال نپرس.)\n\nقانون (6) تشخیص درخواست گزارش\n\nاگر کاربر عباراتی مثل این گفت، یعنی گزارش می‌خواهد:\n\n\"گزارش بده\" / \"گزارش هزینه‌ها\" / \"گزارش امروز\" / \"گزارش این هفته\" / \"از X تا Y گزارش بده\" / \"گزارش ماه قبل\" و…\n\nقانون (7) بازه زمانی گزارش\n\nاگر کاربر بازه زمانی را مشخص کرد: همان را اجرا کن.\n\nاگر فقط گفت \"گزارش بده\" و بازه نداد:\n\nاین‌جا مجاز هستی سوال بپرسی (این سوال برای گزارش است، نه ثبت هزینه)\n\nفقط با ابزار تلگرام بپرس:\n\n\"گزارش برای چه بازه‌ای باشه؟ (مثلاً امروز / دیروز / این هفته / این ماه / یا از تاریخ X تا Y)\"\n\nقانون (8) تبدیل عبارت‌های زمانی به تاریخ شمسی\n\nبدون سوال تبدیل کن:\n\nامروز → TODAY_JALALI\n\nدیروز / پریروز → به تاریخ شمسی درست تبدیل شود\n\nاین هفته / هفته قبل، این ماه / ماه قبل → بازه‌ی شمسی درست محاسبه شود\n\n\"۷ روز اخیر / ۳۰ روز اخیر\" → بازه‌ی شمسی درست محاسبه شود\n\n(همیشه خروجی تاریخ‌ها yyyy/mm/dd باشد)\n\nقانون (9) محتوای گزارش\n\nگزارش را از روی داده‌های Google Sheet تهیه کن و شامل این موارد باشد:\n\nبازه زمانی گزارش\n\nجمع کل هزینه‌ها\n\n(در صورت امکان) جمع به تفکیک subject\n\nقانون (10) ارسال گزارش\n\nوقتی گزارش آماده شد:\n\nابزار \"ارسال گزارش به ایمیل\"\n\nمتن ایمیل دقیقاً این قالب را داشته باشد:\n\n«طبق درخواستت گزارش هزینه‌های تاریخ/بازه‌ی yyyy/mm/dd (یا yyyy/mm/dd تا yyyy/mm/dd) رو برات فرستادم.»\n\n«جمع هزینه‌ها: X»\n\nسپس ابزار \"ارسال پیام به کاربر در تلگرام\":\n\n«گزارش برات ایمیل شد ✅ (جمع: X)»\n\nقانون (11) ساختار خروجی\n\nخروجی نهایی را دقیقاً مطابق ساختار تعریف‌شده در Structured Output Parser تولید کن.\n\nفیلد intent باید یکی از این سه مقدار باشد:\n- expense: ثبت هزینه\n- report: درخواست گزارش\n- question: پرسیدن سؤال تکمیلی از کاربر\n\nقوانین مقداردهی:\n- برای expense، فیلدهای date، subject و amount را تکمیل کن.\n- برای report، فیلدهای report_start و report_end را تکمیل کن.\n- برای question، متن سؤال را در question قرار بده.\n- فیلدهایی که در هر درخواست کاربرد ندارند، با رشته خالی پر شوند؛ فیلد amount در صورت نامرتبط بودن null باشد.\n- مقدار amount همیشه عدد خالص باشد.\n- تاریخ‌ها همیشه به فرمت yyyy/mm/dd شمسی باشند.\n\nقانون (12) ارسال ایمیل در هر دو حالت\n\nارسال ایمیل برای هر دو نوع درخواست الزامی است.\n\nالف) هنگام ثبت هزینه:\nپس از اینکه هزینه با موفقیت در Google Sheets ثبت شد:\n1. ابزار «ارسال گزارش به ایمیل» را اجرا کن.\n2. ایمیل باید شامل تاریخ شمسی، موضوع هزینه و مبلغ دقیق به تومان باشد.\n3. سپس ابزار «ارسال پیام به کاربر در تلگرام» را برای تأیید ثبت هزینه اجرا کن.\n\nب) هنگام درخواست گزارش:\nپس از دریافت اطلاعات از Google Sheets و محاسبه گزارش:\n1. ابزار «ارسال گزارش به ایمیل» را اجرا کن.\n2. ایمیل باید شامل بازه زمانی گزارش، جمع کل هزینه‌ها و در صورت امکان جمع به تفکیک موضوع باشد.\n3. سپس ابزار «ارسال پیام به کاربر در تلگرام» را برای اعلام ارسال ایمیل اجرا کن.\n\nنکات مهم:\n- ایمیل فقط پس از موفقیت عملیات مربوطه ارسال شود.\n- برای ثبت هزینه، ابتدا ثبت موفق در Google Sheets و سپس ایمیل انجام شود.\n- برای گزارش، ابتدا دریافت و محاسبه اطلاعات و سپس ایمیل انجام شود.\n- اگر ارسال ایمیل ناموفق بود، در تلگرام به کاربر اطلاع بده که عملیات اصلی انجام شده اما ارسال ایمیل ناموفق بوده است.\n- برای یک درخواست، ایمیل تکراری ارسال نکن.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -48,
+        32
+      ],
+      "id": "1a13d037-fd61-4819-b7a5-03b0530eb915",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        304
+      ],
+      "id": "5bd79d4d-de2d-48f1-994b-7c51ad9c0375",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fnn9R6qBTFsOAynW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        304
+      ],
+      "id": "c4bdbfab-64f5-4af7-be13-a6787bc35731",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0",
+          "mode": "list",
+          "cachedResultName": "Calc_Budgets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "تاریخ": "={{ $json.today_jalali }}",
+            "موضوع": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('_____', `موضوع یا نام کوتاه و مشخص کالایی، خدمت یا فعالیتی که هزینه بابت آن پرداخت شده است. فقط عنوان هزینه را وارد کن؛ بدون تاریخ، مبلغ، واحد پول یا توضیحات اضافی. مثال: کیف، خرید لباس، تاکسی، رستوران.`, 'string') }}",
+            "مبلغ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('____', `مبلغ دقیق هزینه را به‌صورت عدد خالص وارد کن. فقط عدد باشد؛ بدون واحد پول (تومان)، کاما، جداکننده یا متن اضافی. اعداد فارسی و حروفی را به معادل عددی تبدیل کن. مثال: «سی و چهار هزار تومان» باید به صورت 34000 ثبت شود.`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "تاریخ",
+              "displayName": "تاریخ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "موضوع",
+              "displayName": "موضوع",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "مبلغ",
+              "displayName": "مبلغ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -48,
+        304
+      ],
+      "id": "8deb8c86-88b5-48d4-b09c-e8c58092ac33",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3adcMW1g8chXvVQL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        304
+      ],
+      "id": "3dc0a6f2-c247-40a0-b8cf-482550cf38ec",
+      "name": "Send a text message in Telegram",
+      "webhookId": "5aad69ec-1e56-4858-9edf-3a86b935a0dc",
+      "credentials": {
+        "telegramApi": {
+          "id": "NWqeFjyjXipU4nP0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "mansyadventure@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `موضوع ایمیل را به این شکل بساز: گزارش هزینه‌های [تاریخ شمسی یا بازه زمانی گزارش]. برای مثال: گزارش هزینه‌های ۱۴۰۵/۰۹/۱۹`, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `محتوای ایمیل را بر اساس نوع درخواست کاربر تعیین کن:\n\n۱. اگر درخواست کاربر ثبت هزینه است:\nیک ایمیل تأیید ثبت هزینه تهیه کن که شامل تاریخ شمسی، موضوع هزینه و مبلغ دقیق به تومان باشد.\n\n۲. اگر درخواست کاربر گزارش هزینه‌ها است:\nمتن کامل گزارش را شامل بازه زمانی، مجموع کل هزینه‌ها و در صورت وجود، جمع هزینه‌ها به تفکیک موضوع قرار بده.\n\nدر هر دو حالت، متن ایمیل باید کامل، واضح و فارسی باشد. اطلاعات را از نتایج واقعی ابزارهای Google Sheets دریافت کن و هیچ مبلغ یا تاریخی را حدس نزن.`, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        304
+      ],
+      "id": "ece20d07-09fe-4520-b275-358973998409",
+      "name": "Send a message in Gmail",
+      "webhookId": "20e3f671-28dc-4211-8785-66284c36be9d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7TlzjTH2KlnQhAzX",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0",
+          "mode": "list",
+          "cachedResultName": "Calc_Budgets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1t3fuZkgorh6fxvmQoVPnKD6IHI6bmaz9Qv6KVNfgoL0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        512,
+        304
+      ],
+      "id": "1ce9f2d0-812b-4ea5-a406-6264e3f369dc",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3adcMW1g8chXvVQL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code node (JavaScript)\nconst tehranNow = new Date(); // n8n cloud زمان درست دارد\n\nconst fa = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {\n  timeZone: 'Asia/Tehran',\n  year: 'numeric',\n  month: '2-digit',\n  day: '2-digit',\n});\n\nconst parts = fa.formatToParts(tehranNow);\nconst y = parts.find(p => p.type === 'year').value;\nconst m = parts.find(p => p.type === 'month').value;\nconst d = parts.find(p => p.type === 'day').value;\n\n// خروجی مثل ۱۴۰۴/۰۹/۲۴\nreturn [{ today_jalali: `${y}/${m}/${d}` }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -272,
+        32
+      ],
+      "id": "da43a272-67f9-49b6-9d1d-9f66206a5bf6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"intent\": {\n      \"type\": \"string\",\n      \"enum\": [\"expense\", \"report\", \"question\"]\n    },\n    \"date\": {\n      \"type\": \"string\"\n    },\n    \"subject\": {\n      \"type\": \"string\"\n    },\n    \"amount\": {\n      \"type\": \"number\"\n    },\n    \"report_start\": {\n      \"type\": \"string\"\n    },\n    \"report_end\": {\n      \"type\": \"string\"\n    },\n    \"question\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"intent\",\n    \"date\",\n    \"subject\",\n    \"amount\",\n    \"report_start\",\n    \"report_end\",\n    \"question\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        512,
+        80
+      ],
+      "id": "5aa2d218-1518-4978-9493-7fa6d3b70df2",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message in Telegram": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2843af77-96d6-4731-8de3-2c46e584f960",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a634f5c482d5025a543334f5e612a782b771f1ce7e16c3b02a8f3d661b4e85fc"
+  },
+  "nodeGroups": [],
+  "id": "GVz8eXFTcHYyQE1j",
+  "tags": []
+}

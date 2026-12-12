@@ -1,0 +1,434 @@
+{
+  "name": "Request for Advertisement",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Advertisement Form",
+        "formDescription": "Please fill the form t do your advertisement:",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Family",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mobile No",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "What is your budget?",
+              "fieldType": "dropdown",
+              "defaultValue": "between 20-50 mil",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "< 20 mil"
+                  },
+                  {
+                    "option": "between 20-50 mil"
+                  },
+                  {
+                    "option": "> 50 mil"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Describe your business ",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -656,
+        -208
+      ],
+      "id": "9021ac9c-ef02-44b5-8a04-8e5cb749b710",
+      "name": "On form submission",
+      "webhookId": "b0edbd49-bbc7-4dcc-b833-c0209ca96ad0"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1twkQxc883RTVoXkwt1irpDAGh8aElAI_sr0jaGl6i-s",
+          "mode": "list",
+          "cachedResultName": "Request_for_advertisement",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1twkQxc883RTVoXkwt1irpDAGh8aElAI_sr0jaGl6i-s/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1twkQxc883RTVoXkwt1irpDAGh8aElAI_sr0jaGl6i-s/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Family": "={{ $json.Family }}",
+            "E-mail": "={{ $json['E-mail'] }}",
+            "Mobile No": "={{ $json['Mobile No'] }}",
+            "What is your budget?": "={{ $json['What is your budget?'] }}",
+            "Describe your business": "={{ $json['Describe your business '] }}"
+          },
+          "matchingColumns": [
+            "Mobile No"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Family",
+              "displayName": "Family",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "E-mail",
+              "displayName": "E-mail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mobile No",
+              "displayName": "Mobile No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "What is your budget?",
+              "displayName": "What is your budget?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Describe your business",
+              "displayName": "Describe your business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -464,
+        -208
+      ],
+      "id": "f4e77c0a-253f-431b-aba2-83c6e8b67552",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3adcMW1g8chXvVQL",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "309bc84d-2d4b-43b3-9d89-4362ba9eae5a",
+              "leftValue": "={{ $json['What is your budget?'] }}",
+              "rightValue": "< 20 mil",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        -256,
+        -208
+      ],
+      "id": "da35e697-4a42-40d7-9e74-b6663f694b15",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('On form submission').item.json['What is your budget?'] }}",
+                    "rightValue": "between 20-50 mil",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "de6ee0a9-ef72-4f2b-bc5c-6ff79e72c936"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "a5f52c49-4ec2-4b57-880b-060c295f75d7",
+                    "leftValue": "={{ $('On form submission').item.json['What is your budget?'] }}",
+                    "rightValue": "> 50 mil",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        -64,
+        -208
+      ],
+      "id": "40426f0c-fb76-42ce-9e06-ced297fa0eb2",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "98803523",
+        "text": "=Hi, pls notify  {{ $('On form submission').item.json.Name }} {{ $('On form submission').item.json.Family }} to wait for the process.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        144,
+        -304
+      ],
+      "id": "9f9551b8-ce2e-455e-92dc-c0ecb7e5b4be",
+      "name": "Send a text message",
+      "webhookId": "8c155229-aada-46cd-aff8-9b9f2188f9a6",
+      "credentials": {
+        "telegramApi": {
+          "id": "NWqeFjyjXipU4nP0",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=\nبعد از سلام به فرد مورد نظر، اطلاعات مربوط به فیلد {{ $('On form submission').item.json['Describe your business '] }} رو از فرم n8n رو میگیری و با توجه به توضیحات داده شده، میگی که بررسی شده و  خدمات ما به درد کار شما میخوره و همکاران ما باهاشون تماس میگیرن و اینجوری یه جواب شخصی سازی شده خوب بنویس براش\n\n\nمتن خروجی دقیقا باید به این صورت باشه:\nسلام {{ $('On form submission').item.json.Name }} {{ $('On form submission').item.json.Family }}\nمتنی که خودت تولید کردی\nبا تشکر"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        64
+      ],
+      "id": "fecf17e4-4074-4d47-9b35-cd84322e0d3a",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fnn9R6qBTFsOAynW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['E-mail'] }}",
+        "subject": "پاسخ به همکاری",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        64
+      ],
+      "id": "687ae5d6-e6f3-40aa-8036-96e47a59e0f2",
+      "name": "Send a message",
+      "webhookId": "14d51a25-bdf5-40a2-b740-36af2706c66c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "7TlzjTH2KlnQhAzX",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e57b5730-3478-4209-ae19-e2c2dcf90d3d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a634f5c482d5025a543334f5e612a782b771f1ce7e16c3b02a8f3d661b4e85fc"
+  },
+  "nodeGroups": [],
+  "id": "TraIeWyZeHQjfkkG",
+  "tags": []
+}
